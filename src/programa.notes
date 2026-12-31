@@ -1,0 +1,243 @@
+# Lo que hace cada linea del programa en BASIC. tools/listado.py lo junta con los bytes del cartucho y lo mete en src/comettail.asm.
+#   B linea  titulo de un bloque          R linea  nombre de una rutina (lo que se llama con GOSUB)
+#   C linea o desde-hasta  comentario     V variable  que guarda
+B 110 EL BUCLE PRINCIPAL
+C 110 Reserva la memoria desde E600 para las colas de los cometas y sus fichas. Todas las variables, enteras
+C 120 La portada y la demostracion
+C 125 Espera a que acabe la musica de la portada
+C 130 El menu
+C 140 Uno o dos jugadores, o la entrada con contrasena
+C 150 Cuanto espera antes de volver a la portada
+C 160 Un boton: otra partida con el mismo nivel, sin pasar por el menu
+C 170 Una vuelta menos
+C 180 Se cansa de esperar: a la portada
+B 1000 LA PARTIDA DE UN JUGADOR
+R 1000 partida_de_uno
+C 1000 Rotulo del autor
+C 1010 Los puntos a cero
+C 1020 La primera escena y dos vidas
+C 1030 Se lo pasa al codigo maquina: la escena, en dos bytes, y las vidas
+C 1035 El numero de la escena
+C 1040 Juega la escena entera en codigo maquina
+C 1050 Como ha acabado el cometa amarillo. B no se usa
+C 1060 3 es que ha salido por su puerta; si no, ha perdido
+C 1070 Rotulo del autor
+C 1080 La musica, el premio y los puntos
+C 1085 Espera a que acabe la musica
+C 1086 Y un rato mas
+C 1090 La siguiente escena. Cuantas hay lo lee de la ROM; despues de la ultima, a la linea 60000
+C 1100 Una vida mas, hasta nueve
+C 1110 A jugarla
+C 1500 Rotulo del autor
+C 1510 Una vida menos; sin ninguna, el final
+C 1520 Un rato para ver el choque
+C 1530 Otra vez la misma escena
+B 2000 LA PARTIDA DE DOS JUGADORES
+R 2000 partida_de_dos
+C 2000 Rotulo del autor
+C 2010 Los puntos a cero
+C 2020 La primera escena. Con dos no hay vidas
+C 2030 La escena, en dos bytes, para el codigo maquina
+C 2035 El numero de la escena
+C 2040 Juega la escena entera en codigo maquina
+C 2050 Como han acabado los dos
+C 2060 Si no ha salido ninguno, el final
+C 2065 La musica
+C 2069 Rotulo del autor
+C 2070 El premio, para el que ha salido
+C 2080 Los puntos de los dos
+C 2085 Espera a que acabe la musica
+C 2086 Y un rato mas
+C 2090 La siguiente escena, o la linea 60000 despues de la ultima
+C 2100 A jugarla
+B 3000 LA ENTRADA CON CONTRASENA
+R 3000 elige_escena
+C 3000 Rotulo del autor. Aqui se llega con CTRL+P en el menu
+C 3010 Vacia el teclado y pide la contrasena
+C 3020 Si no es ABETTER, al menu
+C 3030 El numero de la escena, desde 1
+C 3040 Si no existe, lo vuelve a pedir
+C 3043 Que se empiece con el espacio o con el boton
+C 3045 El espacio: teclado
+C 3046 El boton: joystick
+C 3047 Ninguno: sigue esperando
+C 3049 Con que se juega, y la escena
+C 3050 Los puntos a cero
+C 3060 Un jugador, y cero vidas en el marcador
+C 3070 Juega la escena
+C 3080 Si ha salido por la puerta, CONGRATULATION; si no, SORRY
+C 3100 Los puntos
+C 3110 Se acabo: es una sola escena
+B 10000 LA PORTADA
+R 10000 portada
+C 10000 Rotulo del autor
+C 10010 Pantalla de textos con 32 columnas
+C 10020 Los dibujos del juego: las letras de la portada son trozos de cometa
+C 10030 Los datos de las letras
+C 10040 COMET, casilla a casilla, con trozos amarillos
+C 10050 TAIL, con trozos azules
+C 10060 El copyright. Los huecos entre palabras son el codigo 28, que mueve el cursor, porque el caracter del espacio lleva ahora un cero
+C 10065 Las tres voces, a tiempo 150 y volumen 10, y el primer trozo de la musica
+C 10070 Vueltas que lleva
+C 10080 Un boton: a jugar
+C 10085 Cada 80 vueltas da otro trozo de la musica, hasta 13
+C 10086 Hasta 1040 vueltas
+C 10090 Y hasta que calle la musica
+B 10100 LA DEMOSTRACION
+C 10100 La pantalla del juego
+C 10110 La espera, 0800h; una de las cinco primeras escenas, al azar, y dos marcadores
+C 10115 Los puntos a cero
+C 10120 La maquina contra la maquina
+C 10130 Un boton: a jugar
+C 10140 Se queda un rato el final
+C 10150 Otra vez la portada
+B 11000 LAS LETRAS DE LA PORTADA
+C 11000-11040 COMET: cinco filas de veinticinco casillas, en hexadecimal
+C 12000-12040 TAIL: cinco filas de diecinueve
+B 15000 LA MUSICA DE LA PORTADA
+C 15000 Rotulo del autor
+C 15010-15130 Un trozo: lo que toca cada una de las tres voces
+B 20000 EL MENU
+R 20000 menu
+C 20000 Rotulo del autor
+C 20010 Letras blancas sobre verde y borde rojo
+C 20015 Vacia el teclado
+C 20020 El titulo y la escala de los niveles
+C 20030 Una fila de cinco circulos para un jugador y otra para dos
+C 20040-20050 "Elige el juego con los cursores (o la palanca) y pulsa el espacio (o el boton)"
+C 20052 El copyright
+C 20060 El circulo elegido: un marco de tres por tres con un punto dentro. 31 baja una linea y 29 vuelve a la izquierda
+C 20065 El mismo circulo sin marco, para borrarlo
+C 20070 El nivel 3 y un jugador
+C 20080 Dibuja el marco
+C 20090 El espacio: se juega con el teclado
+C 20100 El boton: con el joystick
+C 20105 CTRL+P: la entrada con contrasena
+C 20110 Arriba: un jugador
+C 20120 Derecha: un nivel mas
+C 20130 Abajo: dos jugadores
+C 20140 Izquierda: un nivel menos
+C 20150 Nada: sigue mirando
+C 20160 Una nota
+C 20170 Espera a que acabe
+C 20180 Borra el marco
+C 20190 Si se sale del menu, se queda donde estaba
+C 20210 El nivel y los jugadores nuevos
+C 20220 A dibujar el marco
+B 21000 LO QUE SE HA ELEGIDO
+C 21000 La espera: 3500h en el nivel 1 y 800h menos en cada uno. Con dos, 100h menos
+C 21010 Las dos esperas y el mando, para el codigo maquina
+C 21020 Uno o dos marcadores
+C 21030 El azar sale del reloj: los dos bytes de TIME, pasando por el texto en hexadecimal
+C 21040 Lo guarda
+C 21050 Vuelve
+B 30000 LOS PUNTOS
+R 30000 borra_puntos
+C 30000 Rotulo del autor
+C 30005 La pantalla del juego, vacia
+C 30010 Las doce cifras a cero, seis de cada uno
+C 30020 Vuelve
+R 31000 premio_amarillo
+C 31000 Rotulo del autor
+C 31010 Vacia el teclado
+C 31020 Junta las seis cifras en un numero
+C 31030 Una fila de comida amarilla
+C 31040 El premio: diez puntos por cada comida y por el numero de la escena, con cinco cifras
+C 31050 El letrero, letra a letra
+C 31060 Otra fila de comida
+C 31070 Suma el premio
+C 31080 De la ultima cifra a la primera
+C 31090 Separa la cifra y la guarda
+C 31100 La siguiente
+C 31200 Vuelve
+R 32000 premio_azul
+C 32000 Rotulo del autor
+C 32010 Vacia el teclado
+C 32020 Junta las seis cifras del azul
+C 32030 Una fila de comida azul
+C 32040 El mismo premio, con lo que ha comido el azul
+C 32050 El letrero, letra a letra
+C 32060 Otra fila de comida
+C 32070 Suma el premio
+C 32080 De la ultima cifra a la primera
+C 32090 Separa la cifra y la guarda
+C 32100 La siguiente
+C 32110 Vuelve
+R 35000 anuncia_escena
+C 35000 Rotulo del autor
+C 35010 La pantalla del juego, vacia
+C 35020 SCENE, el numero y READY
+C 35050 Un rato
+C 35060 Borra
+C 35070 Vuelve
+R 40000 musica_de_exito
+C 40000 Rotulo del autor
+C 40010 La melodia
+C 40015 La misma, una octava mas arriba
+C 40020 El bajo
+C 40030 Las tres a la vez
+C 40040 Vuelve
+R 45000 puntos_amarillo_basic
+C 45000 Rotulo del autor
+C 45010 YELLOW, abajo
+C 45020 Las seis cifras
+C 45030 De cifra a caracter
+C 45040 Directa a la pantalla, en la fila 21
+C 45050 La siguiente
+C 45100 Vuelve
+R 46000 puntos_azul_basic
+C 46000 Rotulo del autor
+C 46005 BLUE, una fila mas abajo
+C 46010 Las seis cifras
+C 46020 De cifra a caracter
+C 46030 Directa a la pantalla, en la fila 22
+C 46040 La siguiente
+C 46050 Vuelve
+B 50000 LOS DOS FINALES
+C 50000 Rotulo del autor
+C 50005 La melodia
+C 50006 La misma, una octava mas abajo
+C 50007 El bajo
+C 50008 Las tres a la vez
+C 50010 Un rectangulo de doce por cuatro
+C 50020 Con el caracter de la barra del tiempo llena
+C 50030 La siguiente casilla
+C 50040 GAME OVER. La rutina 69h esconde los sprites
+C 50045 Los puntos, tambien los del azul si han jugado dos
+C 50050 Espera a que acabe la musica
+C 50060 Vuelve al bucle principal
+C 60000 Rotulo del autor. Aqui se llega al pasar la ultima escena
+C 60010 El mismo rectangulo
+C 60020 Con el mismo caracter
+C 60030 La siguiente casilla
+C 60040 Una errata: detras de OVER hay una b donde tenian que ir las comillas de cierre. Se imprimen la b y el punto y coma; la b no se ve, porque las minusculas no tienen color en esta pantalla, y queda un hueco y un ;
+C 60050 Debajo, GIVE UP, y esconde los sprites
+C 60055 Los puntos del amarillo
+C 60060 Un rato
+C 60070 Vuelve al bucle principal
+R 61000 trozo_de_musica
+C 61000 Rotulo del autor
+C 61010 Lee las tres voces y las pone a sonar detras de lo que quede
+C 61020 Un trozo mas
+C 61030 Vuelve
+V A la direccion de cada cifra de los puntos
+V A$ lo que se lee, una voz de la musica, el marco del menu o el letrero del premio
+V B como acaba el cometa azul
+V B$ otra voz de la musica, o el hueco que borra el marco
+V C$ la tercera voz
+V D una cifra de los puntos
+V D# los puntos, en un numero
+V D$ una casilla de la portada, el reloj en hexadecimal o una voz de la musica
+V G jugadores: 1, 2, o 3 si se ha pulsado CTRL+P
+V GL cuanto cambia G; al empezar, la espera con dos jugadores
+V H el byte alto del reloj
+V I un contador
+V J la columna de la portada
+V L la escena, desde 0; en el menu, el nivel
+V LL cuanto cambia L; al empezar, la espera con un jugador
+V PL trozos de la musica que han sonado
+V S las vidas; en el menu, con que se empieza: 0 teclado, 1 joystick
+V W vueltas de espera
+V X la columna, o lo que devuelve USR
+V Z solo sale en DEFINTA-Z
+V Y la fila, o como acaba el cometa amarillo

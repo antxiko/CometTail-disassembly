@@ -1,0 +1,980 @@
+# Notas de Comet Tail. L nombre, C comentario, B cabecera, D datos, F anchura
+D 0x8000 0x8010 cabecera "AB", sin INIT ni nada mas que la direccion del programa en BASIC, 0x8012
+D 0x8010 0x8012 donde_la_firma 0x97D0: donde esta la marca "ASCII-MSX". No lo lee nadie
+D 0x8012 0x8013 cero_del_basic El cero que el BASIC exige delante del programa
+D 0x8013 0x9796 programa El programa en BASIC: ver src/comettail.bas
+D 0x9796 0x97D0 variables_del_autor Las variables del BASIC de la ultima vez que el autor lo probo: se paro en la portada, con W = 14. No las lee nadie
+D 0x97D0 0x97D9 firma "ASCII-MSX". No la lee nadie
+D 0x97D9 0xA000 hueco_1 Relleno con algun byte suelto. No lo lee nadie
+D 0xA000 0xA0BD creditos Los creditos, en ingles. No salen en ninguna pantalla
+D 0xA575 0xA57D paso_de_cada_direccion Arriba, derecha, abajo e izquierda: cuanto cambian la columna y la fila
+D 0xA651 0xA653 nota_de_comer 0300h: 145 Hz
+D 0xA796 0xA798 nota_de_encoger 0800h: 55 Hz
+D 0xA7EC 0xA7EE nota_de_crecer 0500h: 87 Hz
+D 0xA894 0xA8A4 letras_a_direccion Los cuatro bits de A S D W, a una direccion de STICK
+D 0xA93E 0xA940 nota_de_consumirse 0500h: 87 Hz
+D 0xAAD9 0xAB21 fichas_del_principio Las dos fichas de cometa, 36 bytes cada una, como empiezan una escena
+D 0xABDE 0xAC06 lineas_del_campo Ocho lineas de cinco bytes: columna y fila de los dos extremos, y con que caracter
+D 0xAD8E 0xAD9E dibujos_marcador Dos kanji: el de los puntos y el que cuenta animales, para las vidas
+D 0xAD9E 0xAE0E dibujos_cometa Cuatro trozos rectos, ocho esquinas, la comida y el poste de la puerta
+D 0xAE0E 0xAE36 dibujos_barra Los cinco trozos de la barra del tiempo
+D 0xAE36 0xAE3E dibujo_ladrillo La pared de las escenas
+D 0xAE3E 0xAE46 dibujo_choque El remolino del choque
+D 0xAE46 0xAE66 colores Los colores, de ocho en ocho caracteres
+D 0xAE66 0xAEA6 dibujos_cabeza Los ocho sprites de la cabeza
+D 0xAEA6 0xAFFE hueco_2 Relleno. No lo lee nadie
+D 0xAFFE 0xB000 cuantas_escenas 50. La lee el BASIC
+D 0xB000 0xB064 tabla_escenas Donde esta la lista de paredes de cada escena
+D 0xB064 0xBFE6 escenas Las paredes de las 50 escenas: cuatro bytes por pared y un cero al final
+D 0xBFE6 0xC000 resto Los 16 bytes anteriores, repetidos, y diez de la escena 48. No los lee nadie
+B 0xA0BD ===== LAS TRES PARTIDAS =====
+L 0xA0BD un_jugador USR de la linea 1040: el jugador lleva el cometa amarillo y el azul va solo
+C 0xA0BE para salir de golpe desde cualquier sitio
+C 0xA0C2 pila propia: el BASIC solo ha reservado hasta E5FF
+C 0xA0C5 letras, dibujos y colores
+C 0xA0C8 las dos fichas de cometa
+C 0xA0CB el campo, sus paredes y la primera comida
+C 0xA0CE los dos sprites de las cabezas
+C 0xA0D1 con que se juega: lo que se apreto al empezar
+C 0xA0D4 el chip de sonido, callado
+L 0xA0D7 un_jugador_vuelta Una vuelta mueve las dos cabezas un punto
+C 0xA0D7 la espera del nivel elegido
+C 0xA0DE el amarillo
+C 0xA0E2 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA0E6 en cuanto choca, se acaba o sale, no hay mas
+C 0xA0E9 la palanca y todo lo que hace un cometa
+C 0xA0EC sus puntos
+C 0xA0EF el azul
+C 0xA0F3 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA0F7 vivo
+C 0xA0FA ha chocado: se consume
+C 0xA0FD ya no esta
+C 0xA0FF si ha salido por su puerta, se consume igual que si chocara
+L 0xA101 un_jugador_azul
+C 0xA101 lo lleva la maquina
+L 0xA106 un_jugador_azul_muere
+C 0xA106 una espera de mas: por eso el juego va mas lento mientras se consume
+C 0xA10D el azul: el punto de la casilla, de 0 a 7
+C 0xA111 una de cada ocho vueltas
+C 0xA113 el azul: el punto de la casilla, de 0 a 7
+C 0xA118 pierde un trozo de cola
+L 0xA11D un_jugador_azul_fuera
+C 0xA11D calla su voz
+L 0xA120 un_jugador_se_tocan
+C 0xA120 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA124 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA128 si falta alguno de los dos, no hay choque que mirar
+C 0xA12B el azul: columna
+C 0xA12F el amarillo: columna
+C 0xA133 en columnas distintas
+C 0xA136 el azul: fila
+C 0xA13A el amarillo: fila
+C 0xA13E en filas distintas
+C 0xA141 las dos cabezas en la misma casilla: el estallido
+C 0xA144 el amarillo: la cabeza en la cola circular
+C 0xA148 el amarillo: donde esta su cola circular
+C 0xA14B donde esta apuntada la casilla de la cabeza
+C 0xA150 el remolino del choque
+C 0xA155 los dos han chocado
+C 0xA157 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA15A como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+L 0xA15D un_jugador_fin
+C 0xA15D volumen de la voz A
+C 0xA161 volumen de la voz A, a cero
+C 0xA165 y el de la voz B
+C 0xA168 la pila del BASIC, como estaba
+B 0xA16E ===== DOS JUGADORES =====
+L 0xA16E dos_jugadores USR de la linea 2040: una persona en cada cometa
+C 0xA16F la pila del BASIC
+C 0xA173 la misma pila propia
+C 0xA176 letras, dibujos y colores
+C 0xA179 las dos fichas
+C 0xA17C el campo
+C 0xA17F los sprites
+C 0xA182 joysticks o teclado
+C 0xA185 calla el chip de sonido
+L 0xA188 dos_jugadores_vuelta
+C 0xA188 la espera de dos jugadores: 256 menos que la de uno
+C 0xA18F como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA193 el amarillo sigue
+C 0xA195 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA199 no queda ninguno en juego
+L 0xA19C dos_jugadores_amarillo
+C 0xA19C como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA1A0 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA1A4 en juego
+C 0xA1A7 ha chocado
+C 0xA1AA ya no esta
+C 0xA1AC ha salido por su puerta: fin de la escena
+L 0xA1AF dos_jugadores_amarillo_vivo
+C 0xA1AF su palanca
+L 0xA1B7 dos_jugadores_amarillo_muere
+C 0xA1B7 la espera de mas
+C 0xA1BE el amarillo: el punto de la casilla, de 0 a 7
+C 0xA1C2 una de cada ocho vueltas
+C 0xA1C4 el amarillo: el punto de la casilla, de 0 a 7
+C 0xA1C9 se le va la cola
+L 0xA1CE dos_jugadores_amarillo_fuera
+L 0xA1D1 dos_jugadores_azul
+C 0xA1D1 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA1D5 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA1D9 en juego
+C 0xA1DC ha chocado
+C 0xA1DF ya no esta
+C 0xA1E1 ha salido: fin de la escena
+L 0xA1E3 dos_jugadores_azul_vivo
+C 0xA1E3 su palanca
+C 0xA1E6 sus puntos, en la otra orilla
+L 0xA1EB dos_jugadores_azul_muere
+C 0xA1EB la espera de mas
+C 0xA1F2 el azul: el punto de la casilla, de 0 a 7
+C 0xA1F6 una de cada ocho vueltas
+C 0xA1F8 el azul: el punto de la casilla, de 0 a 7
+C 0xA1FD se le va la cola
+L 0xA202 dos_jugadores_azul_fuera
+L 0xA205 dos_jugadores_se_tocan
+C 0xA205 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA209 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA20D falta uno: no se pueden tocar
+C 0xA210 el azul: columna
+C 0xA214 el amarillo: columna
+C 0xA218 otra columna
+C 0xA21B el azul: fila
+C 0xA21F el amarillo: fila
+C 0xA223 otra fila
+C 0xA226 cabeza contra cabeza: el estallido
+C 0xA229 el amarillo: la cabeza en la cola circular
+C 0xA22D el amarillo: donde esta su cola circular
+C 0xA235 el remolino del choque
+C 0xA23A chocan los dos
+C 0xA23C como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA23F como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+L 0xA242 dos_jugadores_fin
+C 0xA242 volumen de la voz A
+C 0xA246 calla la voz A
+C 0xA24A y la B
+C 0xA24D la pila del BASIC
+B 0xA253 ===== LA DEMOSTRACION =====
+L 0xA253 demostracion USR de la linea 10120: la maquina lleva los dos cometas
+C 0xA254 la pila del BASIC
+C 0xA258 la misma pila propia
+C 0xA25B letras, dibujos y colores
+C 0xA25E las dos fichas
+C 0xA261 el campo
+C 0xA264 los sprites
+L 0xA267 demostracion_vuelta
+C 0xA267 siempre 0800h: menos de la mitad que en el nivel mas rapido
+C 0xA26E el espacio
+C 0xA273 se acaba
+C 0xA276 el boton del joystick 1
+C 0xA27C se acaba
+C 0xA27F el del joystick 2
+C 0xA285 se acaba
+C 0xA288 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA28C como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA290 en juego
+C 0xA293 ha chocado
+C 0xA296 ya no esta
+C 0xA298 ha salido por su puerta
+L 0xA29B demostracion_amarillo_vivo
+C 0xA29B lo lleva la maquina
+L 0xA2A3 demostracion_amarillo_muere
+C 0xA2AA el amarillo: el punto de la casilla, de 0 a 7
+C 0xA2AE una de cada ocho vueltas
+C 0xA2B0 el amarillo: el punto de la casilla, de 0 a 7
+C 0xA2B5 se le va la cola
+L 0xA2BA demostracion_amarillo_fuera
+L 0xA2BD demostracion_azul
+C 0xA2BD como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA2C1 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA2C5 en juego
+C 0xA2C8 ha chocado
+C 0xA2CB ya no esta
+L 0xA2D0 demostracion_azul_vivo
+C 0xA2D0 tambien lo lleva la maquina
+L 0xA2D8 demostracion_azul_muere
+C 0xA2DF el azul: el punto de la casilla, de 0 a 7
+C 0xA2E3 una de cada ocho vueltas
+C 0xA2E5 el azul: el punto de la casilla, de 0 a 7
+C 0xA2EA se le va la cola
+L 0xA2EF demostracion_azul_fuera
+L 0xA2F2 demostracion_quedan
+C 0xA2F2 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA2F6 el amarillo sigue
+C 0xA2F8 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA2FC ninguno de los dos: fin
+L 0xA2FE demostracion_se_tocan
+C 0xA2FE como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA302 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA306 falta uno
+C 0xA309 el azul: columna
+C 0xA30D el amarillo: columna
+C 0xA311 otra columna
+C 0xA314 el azul: fila
+C 0xA318 el amarillo: fila
+C 0xA31C otra fila
+C 0xA31F cabeza contra cabeza
+C 0xA322 el amarillo: la cabeza en la cola circular
+C 0xA326 el amarillo: donde esta su cola circular
+C 0xA32E el remolino del choque
+C 0xA333 chocan los dos
+C 0xA335 como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA338 como esta el azul: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+L 0xA33B demostracion_fin
+C 0xA33B volumen de la voz A
+C 0xA33F calla la voz A
+C 0xA343 y la B
+C 0xA346 la pila del BASIC
+B 0xA34C ===== UN COMETA, UNA VUELTA =====
+L 0xA34C cometa_de_persona IX, la ficha del cometa
+C 0xA34C hacia donde quiere ir
+C 0xA34F menos de 4: el giro pedido aun no se ha hecho, no se pregunta otra vez
+C 0xA353 la palanca, de 0 a 8
+C 0xA357 suelta: sigue recto
+C 0xA35A de las ocho direcciones a cuatro: 0 arriba, 1 derecha, 2 abajo, 3 izquierda
+C 0xA35D hacia donde va
+C 0xA360 ya va hacia ahi
+C 0xA362 hacia donde quiere ir
+L 0xA365 cometa_avanza
+C 0xA365 la cabeza, un punto
+C 0xA368 el punto de la casilla, de 0 a 7
+C 0xA36C solo al llegar justo a una casilla
+C 0xA36E calla su voz
+C 0xA371 el cuerpo entra en la casilla nueva
+C 0xA374 lo que crece y lo que encoge se descuentan
+C 0xA377 mueve la cola, o crece
+C 0xA37A o encoge
+C 0xA37D ¿que habia en la casilla?
+C 0xA380 el tiempo para comer
+L 0xA383 cometa_vuelve
+B 0xA384 ===== EL COMETA QUE LLEVA LA MAQUINA =====
+L 0xA384 cometa_de_la_maquina Mira que casillas de al lado estan libres y se acerca a su comida
+C 0xA384 la cabeza, un punto
+C 0xA387 hacia donde quiere ir
+C 0xA38C ya tiene decidido hacia donde
+C 0xA38F las cuatro casillas de alrededor
+C 0xA392 hacia donde va
+C 0xA396 va hacia arriba
+C 0xA399 hacia la derecha
+C 0xA39C hacia abajo
+C 0xA39E su comida: columna
+C 0xA3A1 hacia la izquierda: ¿la comida esta por delante?
+C 0xA3A4 no: cambia a vertical
+L 0xA3A9 maquina_va_abajo
+C 0xA3A9 fila, en casillas
+C 0xA3AC su comida: fila
+C 0xA3AF ya ha llegado a su fila: cambia a horizontal
+L 0xA3B4 maquina_va_derecha
+C 0xA3B4 columna, en casillas
+C 0xA3B7 su comida: columna
+C 0xA3BA ya ha llegado a su columna: cambia a vertical
+L 0xA3BF maquina_va_arriba
+C 0xA3BF su comida: fila
+C 0xA3C2 fila, en casillas
+C 0xA3C5 ya ha llegado a su fila
+L 0xA3C9 maquina_elige_lado
+C 0xA3C9 columna, en casillas
+C 0xA3CC su comida: columna
+C 0xA3CF la comida queda a la derecha
+C 0xA3D2 a la izquierda
+L 0xA3D5 maquina_elige_altura
+C 0xA3D5 fila, en casillas
+C 0xA3D8 su comida: fila
+C 0xA3DB la comida queda mas abajo
+L 0xA3DE quiere_arriba Prueba arriba; si no puede, los otros lados, en un orden que depende de lo que estorba
+C 0xA3DE lo que hay arriba
+C 0xA3E2 arriba
+C 0xA3E4 libre
+C 0xA3E7 un trozo de cometa dice en sus dos ultimos bits hacia donde iba
+C 0xA3EB iba a la derecha: prueba antes la izquierda
+C 0xA3ED lo que hay a la derecha
+C 0xA3F1 derecha
+C 0xA3F6 lo que hay a la izquierda
+C 0xA3FA izquierda
+C 0xA3FF lo que hay abajo
+C 0xA403 abajo
+C 0xA408 encerrado: sigue recto, y chocara
+L 0xA40D quiere_arriba_2
+C 0xA40D lo que hay a la izquierda
+C 0xA411 izquierda
+C 0xA416 lo que hay a la derecha
+C 0xA41A derecha
+C 0xA41F lo que hay abajo
+C 0xA423 abajo
+C 0xA428 encerrado
+L 0xA42D quiere_derecha
+C 0xA42D lo que hay a la derecha
+C 0xA431 derecha
+C 0xA433 libre
+C 0xA438 lo que estorba iba hacia arriba: prueba antes abajo
+C 0xA43A lo que hay arriba
+C 0xA43E arriba
+C 0xA443 lo que hay abajo
+C 0xA447 abajo
+C 0xA44C lo que hay a la izquierda
+C 0xA450 izquierda
+C 0xA455 encerrado
+L 0xA45A quiere_derecha_2
+C 0xA45A lo que hay abajo
+C 0xA45E abajo
+C 0xA463 lo que hay arriba
+C 0xA467 arriba
+C 0xA46C lo que hay a la izquierda
+C 0xA470 izquierda
+C 0xA475 encerrado
+L 0xA47A quiere_abajo
+C 0xA47A lo que hay abajo
+C 0xA47E abajo
+C 0xA480 libre
+C 0xA487 lo que estorba iba a la derecha: prueba antes la izquierda
+C 0xA489 lo que hay a la derecha
+C 0xA48D derecha
+C 0xA491 lo que hay a la izquierda
+C 0xA495 izquierda
+C 0xA499 lo que hay arriba
+C 0xA49D arriba
+C 0xA4A1 encerrado
+L 0xA4A5 quiere_abajo_2
+C 0xA4A5 lo que hay a la izquierda
+C 0xA4A9 izquierda
+C 0xA4AD lo que hay a la derecha
+C 0xA4B1 derecha
+C 0xA4B5 lo que hay arriba
+C 0xA4B9 arriba
+C 0xA4BD encerrado
+L 0xA4C1 quiere_izquierda
+C 0xA4C1 lo que hay a la izquierda
+C 0xA4C5 izquierda
+C 0xA4C7 libre
+C 0xA4CB lo que estorba iba hacia arriba: prueba antes abajo
+C 0xA4CD lo que hay arriba
+C 0xA4D1 arriba
+C 0xA4D5 lo que hay abajo
+C 0xA4D9 abajo
+C 0xA4DD lo que hay a la derecha
+C 0xA4E1 derecha
+C 0xA4E5 encerrado
+L 0xA4E9 quiere_izquierda_2
+C 0xA4E9 lo que hay abajo
+C 0xA4ED abajo
+C 0xA4F1 lo que hay arriba
+C 0xA4F5 arriba
+C 0xA4F9 lo que hay a la derecha
+C 0xA4FD derecha
+C 0xA501 encerrado
+L 0xA503 maquina_decide
+C 0xA504 el giro, como si lo hubiera pedido una palanca
+L 0xA507 maquina_avanza
+C 0xA507 el punto de la casilla, de 0 a 7
+C 0xA50B solo al llegar justo a una casilla
+C 0xA50D calla su voz
+C 0xA510 el cuerpo entra en la casilla nueva
+C 0xA513 lo que crece y lo que encoge
+C 0xA516 mueve la cola
+C 0xA519 o la encoge
+C 0xA51C ¿que habia en la casilla?
+C 0xA51F el tiempo para comer
+L 0xA522 maquina_vuelve
+B 0xA523 ===== LA CABEZA Y EL CUERPO =====
+L 0xA523 mueve_cabeza Un punto; el giro solo se hace al empezar una casilla
+C 0xA523 el punto de la casilla, de 0 a 7
+C 0xA527 ocho puntos, una casilla
+C 0xA529 el punto de la casilla, de 0 a 7
+C 0xA52D a mitad de casilla: sigue como iba
+C 0xA52F hacia donde quiere ir
+C 0xA534 no se ha pedido giro
+C 0xA537 hacia donde va
+C 0xA53B ya iba asi
+C 0xA541 un cuarto de vuelta a la derecha
+C 0xA545 o a la izquierda; media vuelta no se puede
+L 0xA547 mueve_cabeza_recto
+C 0xA547 hacia donde va
+L 0xA54A mueve_cabeza_paso L, hacia donde
+C 0xA54C dos bytes por direccion
+C 0xA54D cuanto se mueve en cada una
+C 0xA551 columna de la cabeza, en puntos
+C 0xA554 la columna, en puntos
+C 0xA555 columna de la cabeza, en puntos
+C 0xA55A linea de la cabeza
+C 0xA55D la linea
+C 0xA55E linea de la cabeza
+C 0xA561 su sprite
+C 0xA564 su sprite, parte alta
+C 0xA567 linea del sprite
+C 0xA56C columna
+C 0xA570 el dibujo cambia con el punto: ocho dibujos que laten
+L 0xA57D entra_en_la_casilla Gira si toca, deja un trozo de cuerpo donde estaba la cabeza y apunta la casilla nueva
+C 0xA57D hacia donde va
+C 0xA580 hacia donde quiere ir
+C 0xA586 sin giro
+C 0xA589 la misma direccion
+C 0xA58F a la derecha
+C 0xA593 a la izquierda
+L 0xA597 gira_derecha
+C 0xA598 dibujos 4 a 7: las esquinas de ese lado
+L 0xA59D gira_izquierda
+C 0xA59E dibujos 8 a 0Bh: las del otro
+L 0xA5A1 gira_ya
+C 0xA5A1 hacia donde va
+L 0xA5A4 deja_cuerpo B, el dibujo del trozo
+C 0xA5A4 la cabeza, en la cola circular de casillas
+C 0xA5A7 la cabeza en la cola, parte alta
+C 0xA5AA su cola circular
+C 0xA5AD su cola circular, parte alta
+C 0xA5B0 en la memoria
+C 0xA5B4 la casilla de la pantalla que estaba apuntada
+C 0xA5B6 80h si es amarillo, 90h si es azul
+C 0xA5B9 el trozo de cuerpo
+C 0xA5BD sin la esquina: hacia donde va
+C 0xA5BF hacia donde va
+C 0xA5C6 cuanto se mueve
+C 0xA5CA columna, en casillas
+C 0xA5CD la columna, en casillas
+C 0xA5CE columna, en casillas
+C 0xA5D5 fila, en casillas
+C 0xA5D8 la fila
+C 0xA5D9 fila, en casillas
+C 0xA5DF por 32
+C 0xA5E5 mas donde empieza la pantalla
+C 0xA5EB la cabeza en la cola circular
+C 0xA5EE la cabeza en la cola, parte alta
+C 0xA5F1 dos bytes mas alla
+C 0xA5F4 vuelve al principio al llegar a 1.024 bytes: 512 casillas
+C 0xA5F7 la cabeza en la cola circular
+C 0xA5FA la cabeza en la cola, parte alta
+C 0xA5FD su cola circular
+C 0xA600 su cola circular, parte alta
+C 0xA604 apunta la casilla nueva
+C 0xA607 el giro ya esta hecho
+C 0xA609 hacia donde quiere ir
+B 0xA60D ===== LO QUE HABIA EN LA CASILLA =====
+L 0xA60D mira_la_casilla
+C 0xA60D fila, en casillas
+C 0xA610 fila 24, o -1 por arriba: ha salido de la pantalla
+C 0xA615 su cola circular
+C 0xA618 su cola circular, parte alta
+C 0xA61B la cabeza en la cola circular
+C 0xA61E la cabeza en la cola, parte alta
+C 0xA625 la casilla de la cabeza
+C 0xA626 que hay
+C 0xA62A nada
+C 0xA62B la comida amarilla
+C 0xA62F la azul
+L 0xA633 choca
+C 0xA635 cualquier otra cosa lo mata: pared, cuerpo o puerta cerrada
+L 0xA63C come_amarilla
+C 0xA63D pone otra amarilla
+C 0xA640 donde ha caido, para la maquina
+L 0xA646 come_azul
+C 0xA647 pone otra azul
+C 0xA64A el azul: donde esta su comida
+L 0xA64E come
+C 0xA64E suena una nota: los dos bytes que siguen
+L 0xA653 come_2
+C 0xA656 borra la comida
+C 0xA65A el color de lo comido
+C 0xA65C su color: 80h amarillo, 90h azul
+C 0xA65F la suya
+C 0xA663 se ha comido la amarilla
+C 0xA665 el azul: lo que le falta por encoger
+C 0xA668 el azul se queda sin 6 trozos
+C 0xA66A el azul: lo que le falta por encoger
+L 0xA66F come_la_amarilla_del_otro
+C 0xA66F el amarillo: lo que le falta por encoger
+C 0xA672 el amarillo se queda sin 6
+C 0xA674 el amarillo: lo que le falta por encoger
+L 0xA677 come_la_del_otro
+C 0xA677 lo que le falta por crecer
+C 0xA67A el que se la come crece 3
+C 0xA67C lo que le falta por crecer
+L 0xA681 come_la_suya
+C 0xA681 lo que le falta por crecer
+C 0xA684 la propia: crece 6
+C 0xA686 lo que le falta por crecer
+L 0xA689 suma_diez
+C 0xA689 una comida mas, para el premio del final
+C 0xA68C sus seis cifras
+C 0xA68F sus puntos, parte alta
+C 0xA692 la quinta es la de las decenas
+L 0xA698 suma_diez_lleva
+C 0xA69A no se lleva nada
+C 0xA69F la cifra de la izquierda
+C 0xA6A1 se lleva una
+L 0xA6A4 llena_el_tiempo
+C 0xA6A5 120 pasos: la barra del tiempo, entera
+C 0xA6A7 el tiempo para comer
+C 0xA6AA el pie de su barra
+C 0xA6AD el pie de su barra, parte alta
+C 0xA6B0 una fila mas arriba
+C 0xA6B3 quince casillas de alto
+L 0xA6B5 llena_el_tiempo_bucle
+C 0xA6B5 llena
+L 0xA6BE sale_de_la_pantalla Solo vale por la puerta de su color
+C 0xA6BE la cabeza en la cola circular
+C 0xA6C1 la cabeza en la cola, parte alta
+C 0xA6C5 la casilla anterior: el hueco de la puerta
+C 0xA6C7 la cola es circular
+C 0xA6CA su cola circular
+C 0xA6CD su cola circular, parte alta
+C 0xA6D5 la de su izquierda: el poste, que lleva el color de quien la abrio
+C 0xA6DB su color: 80h amarillo, 90h azul
+C 0xA6DE la puerta del otro: choca
+C 0xA6E1 la suya: escena superada
+C 0xA6E3 como esta: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+B 0xA6E7 ===== EL TIEMPO PARA COMER =====
+L 0xA6E7 gasta_tiempo
+C 0xA6E7 el tiempo para comer
+C 0xA6EA dos menos en cada casilla: 60 casillas para comer
+C 0xA6EC el tiempo para comer
+C 0xA6EF se ha acabado
+C 0xA6F1 una casilla de la barra por cada ocho
+C 0xA6F7 el pie de su barra
+C 0xA6FA el pie de su barra, parte alta
+C 0xA700 una fila mas arriba
+L 0xA703 gasta_tiempo_sube
+L 0xA706 gasta_tiempo_pinta
+C 0xA706 el tiempo para comer
+C 0xA70B cuanto queda de esa casilla, de 0 a 3
+C 0xA70D los cinco trozos de la barra
+L 0xA713 sin_comer
+C 0xA713 la barra, entera otra vez
+C 0xA715 el tiempo para comer
+C 0xA718 lo que le falta por encoger
+C 0xA71B y seis trozos menos de cola
+C 0xA71D lo que le falta por encoger
+C 0xA720 el pie de su barra
+C 0xA723 el pie de su barra, parte alta
+C 0xA726 una fila mas arriba
+C 0xA729 quince casillas
+L 0xA72B sin_comer_bucle
+C 0xA72B llena
+B 0xA734 ===== CRECER Y ENCOGER =====
+L 0xA734 descuenta Lo que tiene que crecer y lo que tiene que encoger se anulan entre si
+C 0xA734 lo que le falta por encoger
+C 0xA738 no hay nada que encoger
+C 0xA73A lo que le falta por crecer
+C 0xA73E ni que crecer
+C 0xA740 lo que le falta por encoger
+C 0xA743 encoge mas de lo que crece
+C 0xA745 lo que le falta por crecer
+C 0xA749 lo que le falta por encoger
+L 0xA74E descuenta_encoge
+C 0xA74E lo que falta por encoger
+C 0xA750 lo que le falta por encoger
+C 0xA754 lo que le falta por crecer
+L 0xA757 la_puerta Se abre con una cola de 60 trozos y se cierra si vuelve a bajar
+C 0xA757 cuanto mide
+C 0xA75A 60
+C 0xA75C cuanto mide, parte alta
+C 0xA761 corta: cerrada
+C 0xA763 donde esta su puerta
+C 0xA766 su puerta, parte alta
+C 0xA769 su color: 80h amarillo, 90h azul
+C 0xA76C los postes, de su color
+C 0xA76F poste
+C 0xA773 el hueco
+C 0xA774 poste
+L 0xA77D cierra_la_puerta
+C 0xA77D su puerta
+C 0xA780 su puerta, parte alta
+C 0xA783 tres casillas
+L 0xA785 cierra_la_puerta_bucle
+C 0xA785 pared
+L 0xA78E encoge
+C 0xA78E lo que le falta por encoger
+C 0xA792 nada que encoger
+C 0xA793 una nota grave: los dos bytes que siguen
+L 0xA798 encoge_2
+C 0xA798 lo que le falta por encoger
+C 0xA79B el final de la cola
+C 0xA79E el final de la cola, parte alta
+C 0xA7A6 la cola es circular
+C 0xA7A8 el final de la cola
+C 0xA7AB el final de la cola, parte alta
+C 0xA7AF su cola circular
+C 0xA7B2 su cola circular, parte alta
+C 0xA7B9 la casilla del ultimo trozo
+C 0xA7BB borrada
+C 0xA7BE cuanto mide
+C 0xA7C1 cuanto mide, parte alta
+C 0xA7C4 un trozo menos
+C 0xA7C5 cuanto mide
+C 0xA7C8 cuanto mide, parte alta
+C 0xA7D1 aun queda cola
+C 0xA7D2 se ha quedado sin cola: fuera
+C 0xA7D4 como esta: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xA7D7 su sprite
+C 0xA7DA su sprite, parte alta
+C 0xA7DD linea 209: esconde la cabeza
+L 0xA7E3 mueve_cola
+C 0xA7E3 lo que le falta por crecer
+C 0xA7E7 no crece: la cola avanza
+C 0xA7E9 una nota: los dos bytes que siguen
+L 0xA7EE crece
+C 0xA7EE no borra el ultimo trozo, y asi la cola es uno mas larga
+C 0xA7F1 cuanto mide
+C 0xA7F4 cuanto mide, parte alta
+C 0xA7F8 cuanto mide
+C 0xA7FB cuanto mide, parte alta
+L 0xA7FF la_cola_avanza
+C 0xA7FF el final de la cola
+C 0xA802 el final de la cola, parte alta
+C 0xA80A la cola es circular
+C 0xA80C el final de la cola
+C 0xA80F el final de la cola, parte alta
+C 0xA813 su cola circular
+C 0xA816 su cola circular, parte alta
+C 0xA81D la casilla del ultimo trozo
+C 0xA81F borrada
+B 0xA823 ===== EL SONIDO Y LOS MANDOS =====
+L 0xA823 suena La nota va detras de la llamada: tono fino y tono grueso
+C 0xA823 la direccion de vuelta es la de los datos
+C 0xA824 tono, parte fina
+C 0xA826 parte gruesa
+C 0xA828 vuelve detras de ellos
+C 0xA82A la voz de este cometa
+C 0xA82D tono fino
+C 0xA832 tono grueso
+C 0xA835 volumen 11 de 15
+C 0xA837 su voz: registro del volumen
+L 0xA83F calla
+C 0xA83F volumen cero
+C 0xA841 su voz: registro del volumen
+L 0xA848 espera_sin_uso Resto de otra version: restaba de la espera el dato que iba detras de la llamada
+C 0xA848 la direccion de vuelta
+C 0xA852 la espera, menos ese dato
+L 0xA858 lee_palanca A, de 0 a 8 como STICK
+C 0xA858 que mando: 0 cursores, 1 y 2 joysticks, FF letras
+C 0xA85F los cursores o un joystick
+L 0xA863 lee_letras A S D W: cuatro bits, y de ahi a una direccion
+C 0xA866 fila 2 del teclado
+C 0xA86B la A: izquierda
+L 0xA871 lee_letras_d
+C 0xA871 fila 3
+C 0xA876 la D: derecha
+L 0xA87C lee_letras_s
+C 0xA87C fila 5
+C 0xA881 la S: abajo
+L 0xA887 lee_letras_w
+C 0xA887 la W: arriba
+L 0xA88D lee_letras_fin
+C 0xA88E de los cuatro bits a una direccion
+B 0xA8A4 ===== LO QUE VE LA MAQUINA =====
+L 0xA8A4 mira_alrededor
+C 0xA8A4 la cabeza en la cola circular
+C 0xA8A7 la cabeza en la cola, parte alta
+C 0xA8AA su cola circular
+C 0xA8AD su cola circular, parte alta
+C 0xA8B0 donde esta apuntada la casilla de la cabeza
+C 0xA8B5 la casilla de la cabeza
+C 0xA8B8 la de encima
+C 0xA8BF lo que hay arriba
+C 0xA8C2 la casilla de la cabeza
+C 0xA8C9 a la derecha
+C 0xA8CC la casilla de la cabeza
+C 0xA8D6 abajo
+C 0xA8D9 la casilla de la cabeza
+C 0xA8E0 a la izquierda
+C 0xA8E3 lo que hay arriba
+C 0xA8E6 las cuatro
+L 0xA8E8 traduce_vecina
+C 0xA8E9 las dos comidas cuentan como libre
+C 0xA8F1 pared del borde
+C 0xA8F5 pared de la escena
+C 0xA8F9 un cometa: se queda como esta
+L 0xA8FB traduce_libre
+L 0xA8FF traduce_pared Una pared no dice hacia donde iba: se inventa segun en que mitad este
+C 0xA902 arriba o abajo
+C 0xA904 fila, en casillas
+C 0xA907 fila 12, la mitad
+C 0xA90B como si fuera hacia arriba
+L 0xA910 traduce_mitad_alta
+C 0xA910 hacia abajo
+L 0xA913 traduce_pared_vertical
+C 0xA913 columna, en casillas
+C 0xA916 columna 16, la mitad
+C 0xA91A hacia la izquierda
+L 0xA91F traduce_mitad_izquierda
+C 0xA91F hacia la derecha
+L 0xA922 traduce_siguiente
+L 0xA926 espera IY entre ocho, vueltas
+C 0xA929 entre ocho
+L 0xA935 espera_bucle
+L 0xA93B se_consume Un cometa que ha chocado pierde un trozo
+C 0xA93B una nota: los dos bytes que siguen
+L 0xA940 se_consume_2
+C 0xA940 el final de la cola
+C 0xA943 el final de la cola, parte alta
+C 0xA94B la cola es circular
+C 0xA94D el final de la cola
+C 0xA950 el final de la cola, parte alta
+C 0xA954 su cola circular
+C 0xA957 su cola circular, parte alta
+C 0xA95E la casilla del ultimo trozo
+C 0xA960 borrada
+C 0xA963 cuanto mide
+C 0xA966 cuanto mide, parte alta
+C 0xA969 un trozo menos
+C 0xA96A cuanto mide
+C 0xA96D cuanto mide, parte alta
+C 0xA977 aun queda
+C 0xA979 su sprite
+C 0xA97C su sprite, parte alta
+C 0xA97F linea 209: esconde la cabeza
+C 0xA984 ya no esta
+C 0xA986 como esta: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+L 0xA989 se_consume_calla
+L 0xA98D estallido Un golpe de tono grave que se apaga solo, en la voz C
+C 0xA98F lo que tarda en apagarse, parte fina
+C 0xA994 periodo de la envolvente
+C 0xA996 parte gruesa
+C 0xA99B forma de la envolvente
+C 0xA99D baja una vez y se queda callado
+C 0xA9A4 el tono de la voz C, parte gruesa
+C 0xA9A9 tono de la voz C, parte fina
+C 0xA9AB la fina
+C 0xA9B0 volumen de la voz C
+C 0xA9B2 el volumen lo lleva la envolvente
+B 0xA9B8 ===== LOS DIBUJOS Y LA PANTALLA =====
+L 0xA9B8 carga_dibujos USR de la linea 10020, y al empezar cada escena
+C 0xA9B8 donde tiene el BASIC los dibujos de los caracteres
+C 0xA9BF el caracter 0, vacio
+C 0xA9C2 donde estan los dibujos de los caracteres en la VRAM
+C 0xA9C5 el caracter 30h, el cero
+C 0xA9C9 diez cifras de ocho bytes
+C 0xA9CB dieciseis caracteres antes
+L 0xA9CE copia_cifras Las cifras, otra vez en 20h a 29h, para darles otro color
+C 0xA9CE un byte de la cifra
+C 0xA9D3 copiado
+C 0xA9DA donde estan los dibujos de los caracteres en la VRAM
+C 0xA9DD el caracter 2Ah
+C 0xA9E2 los dos kanji de los marcadores
+C 0xA9E8 a la VRAM
+C 0xA9EB donde estan los dibujos de los caracteres en la VRAM
+C 0xA9EE el 80h
+C 0xA9F3 los trozos del cometa, la comida y el poste
+C 0xA9F9 el amarillo
+C 0xA9FC donde estan los dibujos de los caracteres en la VRAM
+C 0xA9FF el 90h
+C 0xAA04 los mismos
+C 0xAA0A el azul: solo cambia el color
+C 0xAA0D donde estan los dibujos de los caracteres en la VRAM
+C 0xAA10 el A0h
+C 0xAA15 la barra del tiempo
+C 0xAA1B a la VRAM
+C 0xAA1E donde estan los dibujos de los caracteres en la VRAM
+C 0xAA21 el A8h
+C 0xAA28 macizo: la pared del borde
+C 0xAA2A ocho bytes iguales
+C 0xAA2D el B8h
+C 0xAA34 macizo: las orillas donde van los puntos
+C 0xAA37 donde estan los dibujos de los caracteres en la VRAM
+C 0xAA3A el B0h
+C 0xAA3F la pared de las escenas
+C 0xAA45 a la VRAM
+C 0xAA48 donde estan los dibujos de los caracteres en la VRAM
+C 0xAA4B el C8h
+C 0xAA50 el remolino del choque
+C 0xAA56 a la VRAM
+C 0xAA59 donde empieza la pantalla en la VRAM
+C 0xAA5C 768 casillas
+C 0xAA60 la pantalla, vacia
+C 0xAA63 donde estan los colores en la VRAM
+C 0xAA6A los colores
+C 0xAA6D a la VRAM
+C 0xAA70 donde estan los dibujos de los sprites en la VRAM
+C 0xAA74 los ocho sprites
+C 0xAA7A a la VRAM
+L 0xAA7E prepara_fichas
+C 0xAA7E como esta el amarillo: 0 en juego, 1 ha chocado, 2 fuera, 3 ha salido
+C 0xAA81 las dos fichas, como empiezan
+C 0xAA87 a la memoria
+C 0xAA89 fila 22, columna 29: abajo a la derecha
+C 0xAA8C donde empieza la pantalla en la VRAM
+C 0xAA91 la primera casilla del amarillo
+C 0xAA94 fila 1, columna 2: arriba a la izquierda
+C 0xAA98 la primera del azul
+C 0xAA9C donde esta el sprite 0
+C 0xAA9F el amarillo: su sprite en la VRAM
+C 0xAAA4 y el 1
+C 0xAAA7 el azul: su sprite en la VRAM
+C 0xAAAA arriba, columna 14
+C 0xAAAD donde empieza la pantalla en la VRAM
+C 0xAAB2 la puerta del amarillo
+C 0xAAB5 abajo, columna 14
+C 0xAAB9 la del azul
+C 0xAABC fila 14, columna 31
+C 0xAAC0 el pie de la barra del amarillo
+C 0xAAC3 fila 14, columna 0
+C 0xAAC7 la del azul
+C 0xAACA fila 17, columna 31
+C 0xAACE el amarillo: donde van sus puntos
+C 0xAAD1 fila 17, columna 0
+C 0xAAD5 el azul: donde van sus puntos
+L 0xAB21 dibuja_campo
+C 0xAB21 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB24 la barra del tiempo de la izquierda
+C 0xAB2C la dibuja
+C 0xAB2F la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB32 la de la derecha
+C 0xAB3A la dibuja
+C 0xAB3D la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB40 la orilla de los puntos, izquierda
+C 0xAB48 la dibuja
+C 0xAB4B la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB4E y la derecha
+C 0xAB56 la dibuja
+C 0xAB59 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB5C la pared de la izquierda
+C 0xAB64 la dibuja
+C 0xAB67 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB6A la de abajo
+C 0xAB72 la dibuja
+C 0xAB75 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB78 la de la derecha
+C 0xAB80 la dibuja
+C 0xAB83 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAB86 la de arriba
+C 0xAB8E la dibuja
+C 0xAB91 la escena, desde 0
+C 0xAB94 dos bytes por escena
+C 0xAB95 la tabla de las escenas
+C 0xAB9C su lista de paredes
+L 0xAB9D dibuja_paredes Cuatro bytes por pared: de donde a donde
+C 0xAB9F un cero: no hay mas
+C 0xABA1 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xABA4 columna y fila de un extremo y del otro
+L 0xABA6 dibuja_paredes_copia
+C 0xABA7 al trabajo
+C 0xABAE con ladrillo
+C 0xABB0 la linea: con que caracter
+C 0xABB4 la dibuja
+L 0xABBA dibuja_marcadores
+C 0xABBA los puntos del amarillo
+C 0xABBD jugadores: 0 uno, 1 dos
+C 0xABC1 solo hay un jugador
+C 0xABC3 los del azul
+L 0xABC8 dibuja_marcador_vidas
+C 0xABC8 en vez de los del azul, las vidas
+L 0xABCB pone_comidas
+C 0xABCB la comida amarilla
+C 0xABCD en cualquier sitio vacio
+C 0xABD0 el amarillo: donde esta su comida
+C 0xABD4 la azul
+C 0xABD6 en otro
+C 0xABD9 el azul: donde esta su comida
+L 0xAC06 pone_comida A, cual. Devuelve en B la columna y en C la fila
+L 0xAC07 pone_comida_prueba
+C 0xAC07 un numero al azar
+C 0xAC0A de 0 a 31
+C 0xAC0E de 28 en adelante, otro
+C 0xAC11 columna de 2 a 29
+L 0xAC16 pone_comida_fila
+C 0xAC16 otro numero
+C 0xAC1D de 22 en adelante, otro
+C 0xAC1F fila de 1 a 22
+C 0xAC21 el amarillo: columna
+C 0xAC27 el amarillo: fila
+C 0xAC2B ahi esta la cabeza del amarillo
+L 0xAC2D pone_comida_azul
+C 0xAC2D el azul: columna
+C 0xAC33 el azul: fila
+C 0xAC37 ahi esta la del azul
+L 0xAC39 pone_comida_mira
+C 0xAC3D por 32
+C 0xAC43 donde empieza la pantalla en la VRAM
+C 0xAC48 que hay en la casilla
+C 0xAC4D ocupada: a buscar otra
+C 0xAC51 la comida
+L 0xAC56 azar A, un numero al azar
+C 0xAC59 el azar
+C 0xAC5E por 2
+C 0xAC61 por 4
+C 0xAC62 por 8
+C 0xAC63 por 16
+C 0xAC64 por 18
+C 0xAC65 por 19
+C 0xAC66 mas 8.719
+C 0xAC6A se usa el byte alto
+C 0xAC6B el azar
+B 0xAC72 ===== LINEAS DE CARACTERES Y MARCADORES =====
+L 0xAC72 dibuja_linea De una casilla a otra, en horizontal o en vertical, con el caracter de EE16
+C 0xAC72 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xAC75 la linea: columna del otro extremo
+C 0xAC79 la misma columna: vertical
+C 0xAC7B ya estan en orden
+C 0xAC7E los cambia: de izquierda a derecha
+L 0xAC80 dibuja_horizontal
+C 0xAC82 cuantas casillas
+C 0xAC87 la linea: fila de un extremo
+C 0xAC8B la fila, por 32
+L 0xAC8D dibuja_horizontal_por32
+C 0xAC95 mas la columna
+C 0xAC96 mas donde empieza la pantalla
+L 0xAC9C dibuja_horizontal_bucle
+C 0xAC9C la linea: con que caracter
+C 0xAC9F una casilla
+L 0xACA6 dibuja_vertical
+C 0xACA6 la linea: fila de un extremo
+C 0xACA9 la linea: fila del otro extremo
+C 0xACAD ya estan en orden
+C 0xACB0 los cambia: de arriba abajo
+L 0xACB2 dibuja_vertical_empieza
+C 0xACB4 cuantas casillas
+C 0xACBA la fila, por 32
+L 0xACBC dibuja_vertical_por32
+C 0xACC2 la linea que se dibuja: columna y fila de un extremo, y las del otro
+C 0xACC7 donde empieza la pantalla en la VRAM
+C 0xACCC una fila
+L 0xACD0 dibuja_vertical_bucle
+C 0xACD0 la linea: con que caracter
+C 0xACD3 una casilla
+L 0xACDA puntos_amarillo En vertical, a la derecha
+C 0xACDA fila 17, columna 31
+C 0xACDD donde empieza la pantalla en la VRAM
+C 0xACE2 los puntos del amarillo, una cifra por byte
+C 0xACE5 seis cifras
+C 0xACE7 una fila
+L 0xACEA puntos_amarillo_bucle
+C 0xACEB las cifras copiadas, de 20h a 29h
+C 0xACEE una cifra
+C 0xACF7 debajo, el kanji de los puntos
+L 0xACFD puntos_azul En vertical, a la izquierda
+C 0xACFD fila 17, columna 0
+C 0xAD00 donde empieza la pantalla en la VRAM
+C 0xAD05 los puntos del azul, una cifra por byte
+C 0xAD08 seis cifras
+C 0xAD0A una fila
+L 0xAD0D puntos_azul_bucle
+C 0xAD0E las cifras copiadas
+C 0xAD11 una cifra
+C 0xAD1A debajo, el kanji de los puntos
+L 0xAD20 dibuja_vidas
+C 0xAD20 fila 22, columna 0
+C 0xAD23 donde empieza la pantalla en la VRAM
+C 0xAD27 las vidas
+C 0xAD2A la cifra
+C 0xAD33 debajo, el kanji con que se cuentan los animales
+L 0xAD39 elige_mandos
+C 0xAD39 con que se empezo: 0 teclado, 1 joystick
+C 0xAD3D se empezo con el espacio: teclado
+C 0xAD3F el amarillo, joystick 1
+C 0xAD41 el amarillo: con que se lleva
+C 0xAD44 el azul, joystick 2
+C 0xAD46 el azul: con que se lleva
+L 0xAD4A elige_teclado
+C 0xAD4A el amarillo, los cursores
+C 0xAD4C el amarillo: con que se lleva
+C 0xAD4F el azul, las letras
+C 0xAD51 el azul: con que se lleva
+L 0xAD55 pon_sprites
+C 0xAD57 el sprite 0, la cabeza del amarillo
+C 0xAD5A linea 182
+C 0xAD60 columna 232
+C 0xAD66 el primer dibujo
+C 0xAD6C amarillo claro
+C 0xAD73 el sprite 1, la del azul
+C 0xAD76 linea 0
+C 0xAD7C columna 16
+C 0xAD82 el primer dibujo
+C 0xAD88 azul claro

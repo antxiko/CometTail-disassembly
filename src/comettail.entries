@@ -1,0 +1,10 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0xA0BD   # DEFUSR de la linea 1040: una partida de un jugador
+0xA16E   # DEFUSR de la linea 2040: una partida de dos
+0xA253   # DEFUSR de la linea 10120: la demostracion
+0xA9B8   # DEFUSR de la linea 10020: monta las letras y los dibujos
+0xA653   # vuelve aqui: la llamada a A823 lleva detras dos bytes, la nota
+0xA798   # lo mismo
+0xA7EE   # lo mismo
+0xA940   # lo mismo
+0xA848   # rutina que no llama nadie: la espera de otra version, con el dato detras de la llamada
